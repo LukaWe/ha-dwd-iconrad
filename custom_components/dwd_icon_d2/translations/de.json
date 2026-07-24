@@ -1,0 +1,296 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "DWD ICON-D2 einrichten",
+        "description": "Ein Standort und die Datenquellen dafür. Die Wetterkarte und die Aktuellwerte sind immer dabei – alles Weitere lässt sich einzeln zuschalten.",
+        "sections": {
+          "place": {
+            "name": "Standort",
+            "description": "Name und Position, für die alle Daten geholt werden.",
+            "data": {
+              "name": "Name",
+              "location": "Position"
+            },
+            "data_description": {
+              "name": "Präfix aller Entitäten, z. B. sensor.<name>_temperature.",
+              "location": "Auf der Karte den Punkt setzen, für den die Vorhersage gilt."
+            }
+          },
+          "model": {
+            "name": "Modelldaten",
+            "description": "Werte direkt aus den DWD-Modellläufen: ICON-D2 und das stündliche RUC-Update.",
+            "data": {
+              "enable_dwd_direct": "ICON-D2 direkt vom DWD",
+              "ruc_mode": "ICON-D2-RUC (stündlich)",
+              "ruc_sidecar_url": "Sidecar-Adresse"
+            },
+            "data_description": {
+              "enable_dwd_direct": "Sensoren mit dem echten Modellwert am nächsten Gitterpunkt, roh aus GRIB2.",
+              "ruc_mode": "Kürzestfrist-Lauf bis +27 h. „Eingebaut“ braucht keinen Zusatz-Container, „Sidecar“ lagert das Dekodieren aus.",
+              "ruc_sidecar_url": "Nur im Sidecar-Modus – wo der Decoder erreichbar ist."
+            }
+          },
+          "nowcast": {
+            "name": "Nowcasts (5-Minuten-Takt)",
+            "description": "Radargestützte Kürzestfrist bis etwa zwei Stunden.",
+            "data": {
+              "enable_radar": "Regenradar (RADOLAN RV)",
+              "enable_konrad": "Gewitterzellen (KONRAD3D)",
+              "enable_combined": "Kombikarte (Radar + KONRAD3D)"
+            },
+            "data_description": {
+              "enable_radar": "Live-Radarkarte und Regen-Nowcast-Sensoren bis +2 h.",
+              "enable_konrad": "Zellverfolgung mit Hagel-, Böen- und Mesozyklonen-Warnung plus Zellkarte.",
+              "enable_combined": "Regenradar als Hintergrund mit den KONRAD3D-Zellen darüber. Holt beide Datenquellen selbst."
+            }
+          }
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Für diesen Ort gibt es bereits eine Integration."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "DWD ICON-D2 – Optionen",
+        "description": "Datenquellen für diesen Ort an- und abschalten. Änderungen greifen direkt nach dem Speichern.",
+        "sections": {
+          "model": {
+            "name": "Modelldaten",
+            "description": "Werte direkt aus den DWD-Modellläufen: ICON-D2 und das stündliche RUC-Update.",
+            "data": {
+              "enable_dwd_direct": "ICON-D2 direkt vom DWD",
+              "ruc_mode": "ICON-D2-RUC (stündlich)",
+              "ruc_sidecar_url": "Sidecar-Adresse"
+            },
+            "data_description": {
+              "enable_dwd_direct": "Sensoren mit dem echten Modellwert am nächsten Gitterpunkt, roh aus GRIB2.",
+              "ruc_mode": "Kürzestfrist-Lauf bis +27 h. „Eingebaut“ braucht keinen Zusatz-Container, „Sidecar“ lagert das Dekodieren aus.",
+              "ruc_sidecar_url": "Nur im Sidecar-Modus – wo der Decoder erreichbar ist."
+            }
+          },
+          "nowcast": {
+            "name": "Nowcasts (5-Minuten-Takt)",
+            "description": "Radargestützte Kürzestfrist bis etwa zwei Stunden.",
+            "data": {
+              "enable_radar": "Regenradar (RADOLAN RV)",
+              "enable_konrad": "Gewitterzellen (KONRAD3D)",
+              "enable_combined": "Kombikarte (Radar + KONRAD3D)"
+            },
+            "data_description": {
+              "enable_radar": "Live-Radarkarte und Regen-Nowcast-Sensoren bis +2 h.",
+              "enable_konrad": "Zellverfolgung mit Hagel-, Böen- und Mesozyklonen-Warnung plus Zellkarte.",
+              "enable_combined": "Regenradar als Hintergrund mit den KONRAD3D-Zellen darüber. Holt beide Datenquellen selbst."
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "ruc_mode": {
+      "options": {
+        "disabled": "Aus",
+        "sidecar": "Sidecar-Container (libaec)",
+        "builtin": "Eingebaut (Pure-Python)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "temperature": {
+        "name": "Temperatur"
+      },
+      "apparent_temperature": {
+        "name": "Gefühlte Temperatur"
+      },
+      "dew_point": {
+        "name": "Taupunkt"
+      },
+      "humidity": {
+        "name": "Luftfeuchte"
+      },
+      "pressure": {
+        "name": "Luftdruck"
+      },
+      "wind_speed": {
+        "name": "Windgeschwindigkeit"
+      },
+      "wind_gust": {
+        "name": "Windböen"
+      },
+      "wind_bearing": {
+        "name": "Windrichtung"
+      },
+      "cloud_cover": {
+        "name": "Bewölkung"
+      },
+      "visibility": {
+        "name": "Sichtweite"
+      },
+      "precipitation": {
+        "name": "Niederschlag"
+      },
+      "significant_weather": {
+        "name": "Signifikantes Wetter"
+      },
+      "dwd_significant_weather": {
+        "name": "ICON-D2 signifikantes Wetter"
+      },
+      "dwd_temperature": {
+        "name": "ICON-D2 Temperatur"
+      },
+      "dwd_dew_point": {
+        "name": "ICON-D2 Taupunkt"
+      },
+      "dwd_humidity": {
+        "name": "ICON-D2 Luftfeuchte"
+      },
+      "dwd_pressure": {
+        "name": "ICON-D2 Luftdruck"
+      },
+      "dwd_cloud_cover": {
+        "name": "ICON-D2 Bewölkung"
+      },
+      "dwd_precipitation": {
+        "name": "ICON-D2 Niederschlag"
+      },
+      "dwd_wind_speed": {
+        "name": "ICON-D2 Windgeschwindigkeit"
+      },
+      "dwd_wind_gust": {
+        "name": "ICON-D2 Windböen"
+      },
+      "dwd_wind_bearing": {
+        "name": "ICON-D2 Windrichtung"
+      },
+      "ruc_significant_weather": {
+        "name": "RUC signifikantes Wetter"
+      },
+      "ruc_temperature": {
+        "name": "RUC Temperatur"
+      },
+      "ruc_dew_point": {
+        "name": "RUC Taupunkt"
+      },
+      "ruc_humidity": {
+        "name": "RUC Luftfeuchte"
+      },
+      "ruc_pressure": {
+        "name": "RUC Luftdruck"
+      },
+      "ruc_cloud_cover": {
+        "name": "RUC Bewölkung"
+      },
+      "ruc_precipitation": {
+        "name": "RUC Niederschlag"
+      },
+      "ruc_wind_speed": {
+        "name": "RUC Windgeschwindigkeit"
+      },
+      "ruc_wind_gust": {
+        "name": "RUC Windböen"
+      },
+      "ruc_wind_bearing": {
+        "name": "RUC Windrichtung"
+      },
+      "ruc_lightning_potential": {
+        "name": "RUC Blitzpotenzial"
+      },
+      "radar_rain_now": {
+        "name": "Radar Regen jetzt"
+      },
+      "radar_rain_start": {
+        "name": "Radar Regenbeginn in"
+      },
+      "radar_precip_2h": {
+        "name": "Radar Niederschlag nächste 2 h"
+      },
+      "konrad_cell_distance": {
+        "name": "Gewitterzelle Entfernung"
+      },
+      "konrad_cell_eta": {
+        "name": "Gewitterzelle Ankunft in"
+      },
+      "konrad_cell_severity": {
+        "name": "Gewitterzelle Schweregrad"
+      },
+      "konrad_cells_nearby": {
+        "name": "Gewitterzellen in der Nähe"
+      }
+    },
+    "binary_sensor": {
+      "konrad_cell_nearby": {
+        "name": "Gewitterzelle nah"
+      },
+      "konrad_hail_nearby": {
+        "name": "Hagel nah"
+      },
+      "konrad_mesocyclone_nearby": {
+        "name": "Mesozyklone nah"
+      }
+    },
+    "image": {
+      "significant_weather_map": {
+        "name": "Karte signifikantes Wetter"
+      },
+      "ruc_map": {
+        "name": "RUC-Karte"
+      },
+      "radar_nowcast": {
+        "name": "Radar-Nowcast"
+      },
+      "storm_cells": {
+        "name": "Gewitterzellen-Karte"
+      },
+      "radar_storm_cells": {
+        "name": "Radar + Gewitterzellen"
+      }
+    },
+    "switch": {
+      "map_auto_hour": {
+        "name": "Karte automatische Stunde"
+      },
+      "ruc_map_auto_hour": {
+        "name": "RUC-Karte automatische Stunde"
+      }
+    },
+    "number": {
+      "map_forecast_hour": {
+        "name": "Karte Vorhersagestunde"
+      },
+      "ruc_map_forecast_hour": {
+        "name": "RUC-Karte Vorhersagestunde"
+      },
+      "radar_forecast_minute": {
+        "name": "Radar Vorhersageminute"
+      }
+    },
+    "select": {
+      "map_layer": {
+        "name": "Kartenebene"
+      },
+      "map_area": {
+        "name": "Kartenausschnitt"
+      },
+      "ruc_map_layer": {
+        "name": "RUC-Kartenebene"
+      },
+      "ruc_map_area": {
+        "name": "RUC-Kartenausschnitt"
+      },
+      "radar_area": {
+        "name": "Radar-Ausschnitt"
+      },
+      "storm_cells_area": {
+        "name": "Gewitterzellen-Ausschnitt"
+      },
+      "radar_storm_cells_area": {
+        "name": "Radar + Gewitterzellen Ausschnitt"
+      }
+    }
+  }
+}

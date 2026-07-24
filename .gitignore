@@ -1,0 +1,5 @@
+# Python build artifacts only — everything else (incl. .env and .claude/) is tracked on purpose.
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/

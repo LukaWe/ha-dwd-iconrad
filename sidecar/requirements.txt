@@ -1,0 +1,4 @@
+imagecodecs>=2024.1.1
+numpy>=1.26
+scipy>=1.11
+pillow>=10.0

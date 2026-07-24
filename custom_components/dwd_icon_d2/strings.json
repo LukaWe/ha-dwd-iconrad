@@ -1,0 +1,296 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up DWD ICON-D2",
+        "description": "One location and the data sources for it. The weather card and current values are always included – everything else can be switched on individually.",
+        "sections": {
+          "place": {
+            "name": "Location",
+            "description": "The name and point that all data is fetched for.",
+            "data": {
+              "name": "Name",
+              "location": "Position"
+            },
+            "data_description": {
+              "name": "Prefix of every entity, e.g. sensor.<name>_temperature.",
+              "location": "Place the point on the map that the forecast applies to."
+            }
+          },
+          "model": {
+            "name": "Model data",
+            "description": "Values straight from the DWD model runs: ICON-D2 and the hourly RUC update.",
+            "data": {
+              "enable_dwd_direct": "ICON-D2 straight from DWD",
+              "ruc_mode": "ICON-D2-RUC (hourly)",
+              "ruc_sidecar_url": "Sidecar address"
+            },
+            "data_description": {
+              "enable_dwd_direct": "Sensors with the true model value at the nearest grid point, raw from GRIB2.",
+              "ruc_mode": "Rapid-update run out to +27 h. “Built-in” needs no extra container, “Sidecar” offloads the decoding.",
+              "ruc_sidecar_url": "Sidecar mode only – where the decoder is reachable."
+            }
+          },
+          "nowcast": {
+            "name": "Nowcasts (5-minute cadence)",
+            "description": "Radar-based short range out to about two hours.",
+            "data": {
+              "enable_radar": "Rain radar (RADOLAN RV)",
+              "enable_konrad": "Storm cells (KONRAD3D)",
+              "enable_combined": "Kombikarte (Radar + KONRAD3D)"
+            },
+            "data_description": {
+              "enable_radar": "Live radar map and rain-nowcast sensors out to +2 h.",
+              "enable_konrad": "Cell tracking with hail, gust and mesocyclone alerts plus a cell map.",
+              "enable_combined": "Regenradar als Hintergrund mit den KONRAD3D-Zellen darüber. Holt beide Datenquellen selbst."
+            }
+          }
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This location already has an integration."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "DWD ICON-D2 – Options",
+        "description": "Turn the data sources for this location on or off. Changes take effect right after saving.",
+        "sections": {
+          "model": {
+            "name": "Model data",
+            "description": "Values straight from the DWD model runs: ICON-D2 and the hourly RUC update.",
+            "data": {
+              "enable_dwd_direct": "ICON-D2 straight from DWD",
+              "ruc_mode": "ICON-D2-RUC (hourly)",
+              "ruc_sidecar_url": "Sidecar address"
+            },
+            "data_description": {
+              "enable_dwd_direct": "Sensors with the true model value at the nearest grid point, raw from GRIB2.",
+              "ruc_mode": "Rapid-update run out to +27 h. “Built-in” needs no extra container, “Sidecar” offloads the decoding.",
+              "ruc_sidecar_url": "Sidecar mode only – where the decoder is reachable."
+            }
+          },
+          "nowcast": {
+            "name": "Nowcasts (5-minute cadence)",
+            "description": "Radar-based short range out to about two hours.",
+            "data": {
+              "enable_radar": "Rain radar (RADOLAN RV)",
+              "enable_konrad": "Storm cells (KONRAD3D)",
+              "enable_combined": "Kombikarte (Radar + KONRAD3D)"
+            },
+            "data_description": {
+              "enable_radar": "Live radar map and rain-nowcast sensors out to +2 h.",
+              "enable_konrad": "Cell tracking with hail, gust and mesocyclone alerts plus a cell map.",
+              "enable_combined": "Regenradar als Hintergrund mit den KONRAD3D-Zellen darüber. Holt beide Datenquellen selbst."
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "ruc_mode": {
+      "options": {
+        "disabled": "Off",
+        "sidecar": "Sidecar container (libaec)",
+        "builtin": "Built-in (pure Python)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "temperature": {
+        "name": "Temperature"
+      },
+      "apparent_temperature": {
+        "name": "Apparent temperature"
+      },
+      "dew_point": {
+        "name": "Dew point"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "pressure": {
+        "name": "Pressure"
+      },
+      "wind_speed": {
+        "name": "Wind speed"
+      },
+      "wind_gust": {
+        "name": "Wind gust"
+      },
+      "wind_bearing": {
+        "name": "Wind bearing"
+      },
+      "cloud_cover": {
+        "name": "Cloud cover"
+      },
+      "visibility": {
+        "name": "Visibility"
+      },
+      "precipitation": {
+        "name": "Precipitation"
+      },
+      "significant_weather": {
+        "name": "Significant weather"
+      },
+      "dwd_significant_weather": {
+        "name": "ICON-D2 significant weather"
+      },
+      "dwd_temperature": {
+        "name": "ICON-D2 temperature"
+      },
+      "dwd_dew_point": {
+        "name": "ICON-D2 dew point"
+      },
+      "dwd_humidity": {
+        "name": "ICON-D2 humidity"
+      },
+      "dwd_pressure": {
+        "name": "ICON-D2 pressure"
+      },
+      "dwd_cloud_cover": {
+        "name": "ICON-D2 cloud cover"
+      },
+      "dwd_precipitation": {
+        "name": "ICON-D2 precipitation"
+      },
+      "dwd_wind_speed": {
+        "name": "ICON-D2 wind speed"
+      },
+      "dwd_wind_gust": {
+        "name": "ICON-D2 wind gust"
+      },
+      "dwd_wind_bearing": {
+        "name": "ICON-D2 wind bearing"
+      },
+      "ruc_significant_weather": {
+        "name": "RUC significant weather"
+      },
+      "ruc_temperature": {
+        "name": "RUC temperature"
+      },
+      "ruc_dew_point": {
+        "name": "RUC dew point"
+      },
+      "ruc_humidity": {
+        "name": "RUC humidity"
+      },
+      "ruc_pressure": {
+        "name": "RUC pressure"
+      },
+      "ruc_cloud_cover": {
+        "name": "RUC cloud cover"
+      },
+      "ruc_precipitation": {
+        "name": "RUC precipitation"
+      },
+      "ruc_wind_speed": {
+        "name": "RUC wind speed"
+      },
+      "ruc_wind_gust": {
+        "name": "RUC wind gust"
+      },
+      "ruc_wind_bearing": {
+        "name": "RUC wind bearing"
+      },
+      "ruc_lightning_potential": {
+        "name": "RUC lightning potential"
+      },
+      "radar_rain_now": {
+        "name": "Radar rain now"
+      },
+      "radar_rain_start": {
+        "name": "Radar rain starts in"
+      },
+      "radar_precip_2h": {
+        "name": "Radar precipitation next 2 h"
+      },
+      "konrad_cell_distance": {
+        "name": "Storm cell distance"
+      },
+      "konrad_cell_eta": {
+        "name": "Storm cell arrives in"
+      },
+      "konrad_cell_severity": {
+        "name": "Storm cell severity"
+      },
+      "konrad_cells_nearby": {
+        "name": "Storm cells nearby"
+      }
+    },
+    "binary_sensor": {
+      "konrad_cell_nearby": {
+        "name": "Storm cell nearby"
+      },
+      "konrad_hail_nearby": {
+        "name": "Hail nearby"
+      },
+      "konrad_mesocyclone_nearby": {
+        "name": "Mesocyclone nearby"
+      }
+    },
+    "image": {
+      "significant_weather_map": {
+        "name": "Significant weather map"
+      },
+      "ruc_map": {
+        "name": "RUC map"
+      },
+      "radar_nowcast": {
+        "name": "Radar nowcast"
+      },
+      "storm_cells": {
+        "name": "Storm cells"
+      },
+      "radar_storm_cells": {
+        "name": "Radar + storm cells"
+      }
+    },
+    "switch": {
+      "map_auto_hour": {
+        "name": "Map auto hour"
+      },
+      "ruc_map_auto_hour": {
+        "name": "RUC map auto hour"
+      }
+    },
+    "number": {
+      "map_forecast_hour": {
+        "name": "Map forecast hour"
+      },
+      "ruc_map_forecast_hour": {
+        "name": "RUC map forecast hour"
+      },
+      "radar_forecast_minute": {
+        "name": "Radar forecast minute"
+      }
+    },
+    "select": {
+      "map_layer": {
+        "name": "Map layer"
+      },
+      "map_area": {
+        "name": "Map area"
+      },
+      "ruc_map_layer": {
+        "name": "RUC map layer"
+      },
+      "ruc_map_area": {
+        "name": "RUC map area"
+      },
+      "radar_area": {
+        "name": "Radar area"
+      },
+      "storm_cells_area": {
+        "name": "Storm cells area"
+      },
+      "radar_storm_cells_area": {
+        "name": "Radar + storm cells area"
+      }
+    }
+  }
+}

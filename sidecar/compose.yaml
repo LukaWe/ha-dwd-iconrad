@@ -1,0 +1,17 @@
+# Dockge/Docker-Compose stack for the ICON-D2-RUC decoder sidecar.
+# Deploy this as its own stack, or add the `ruc-decoder` service into your
+# existing Home Assistant stack. HA reaches it at http://ruc-decoder:8092
+# (same Docker network) or http://<pi-ip>:8092 from elsewhere.
+services:
+  ruc-decoder:
+    build: .
+    # Or, if you don't want to build, pin an image you've built/pushed:
+    # image: ha-dwd-icon-ruc:latest
+    container_name: ruc-decoder
+    restart: unless-stopped
+    ports:
+      - "8092:8092"
+    environment:
+      - RUC_PORT=8092
+      # Local timezone for the map's "… Uhr" labels (match your Pi / HA).
+      - TZ=Europe/Berlin
