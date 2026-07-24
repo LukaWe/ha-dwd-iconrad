@@ -36,7 +36,7 @@ BASE_URL = os.environ.get(
 PORT = int(os.environ.get("RUC_PORT", "8092"))
 MAX_FORECAST_HOUR = 27
 HTTP_TIMEOUT = 60
-UA = "ha-dwd-icon-d2-ruc-sidecar/1.0"
+UA = "ha-dwd-iconrad-ruc-sidecar/1.0"
 
 # GRIB parameter -> (unit, transform)
 PARAMS: dict[str, tuple[str, str]] = {

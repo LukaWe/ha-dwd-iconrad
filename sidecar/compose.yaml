@@ -6,7 +6,7 @@ services:
   ruc-decoder:
     build: .
     # Or, if you don't want to build, pin an image you've built/pushed:
-    # image: ha-dwd-icon-ruc:latest
+    # image: ha-dwd-iconrad-ruc:latest
     container_name: ruc-decoder
     restart: unless-stopped
     ports:

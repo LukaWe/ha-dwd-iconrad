@@ -18,7 +18,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-TILE_UA = "ha-dwd-icon-d2/0.1 (Home Assistant custom integration)"
+TILE_UA = "ha-dwd-iconrad/0.1 (Home Assistant custom integration)"
 
 # WMO ww code -> RGB for the significant-weather overlay.
 SIG_COLORS: dict[int, tuple[int, int, int]] = {

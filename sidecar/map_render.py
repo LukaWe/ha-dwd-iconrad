@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw, ImageFont
 from scipy.spatial import cKDTree
 
 TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-TILE_UA = "ha-dwd-icon-d2-ruc/1.0 (Home Assistant sidecar)"
+TILE_UA = "ha-dwd-iconrad-ruc/1.0 (Home Assistant sidecar)"
 TILE_DIR = os.environ.get("RUC_TILE_DIR", "/tmp/ruc_tiles")
 
 SIG_COLORS: dict[int, tuple[int, int, int]] = {
