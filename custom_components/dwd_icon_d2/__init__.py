@@ -76,7 +76,7 @@ async def async_setup_entry(
     # One shared fetch cache per Home Assistant instance for the national
     # 5-minute products (radar RV, KONRAD3D): several coordinators — and every
     # configured location — reuse the same downloaded copy instead of each
-    # pulling the ~1.3–1.4 MB file every 5 minutes.
+    # pulling the multi-megabyte file every 5 minutes.
     shared_fetch: SharedFetch = hass.data.setdefault(DOMAIN, {}).setdefault(
         "shared_fetch", SharedFetch()
     )

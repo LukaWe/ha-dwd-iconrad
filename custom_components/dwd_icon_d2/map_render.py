@@ -461,15 +461,15 @@ _RAD_XLL = float(_rad_xy(9.0, 51.0)[0]) - _RAD_J0
 _RAD_YLL = float(_rad_xy(9.0, 51.0)[1]) - _RAD_I0
 
 
-def decode_radar_grid(payload: bytes, header_len: int) -> np.ndarray:
-    """Decode one RADOLAN RV member into an mm/h grid (nan = no coverage)."""
-    a = np.frombuffer(
-        payload, dtype="<u2", offset=header_len, count=_RAD_NROWS * _RAD_NCOLS
-    ).reshape(_RAD_NROWS, _RAD_NCOLS)
-    nodata = (a & 0x2000) != 0
-    # value & 0x0FFF is the 5-minute accumulation in 0.01 mm -> * 12 = mm/h.
-    mmh = (a & 0x0FFF).astype(np.float32) * 0.12
-    return np.where(nodata, np.nan, mmh)
+def decode_radar_grid(grid) -> np.ndarray:
+    """Turn one RV step (dwd_radar.RadarGrid) into an mm/h grid (nan = no coverage)."""
+    s = grid.samples
+    # ODIM stores the north row first; flip to the south->north row order above.
+    a = np.frombuffer(s.data, dtype=s.dtype).reshape(s.shape)[::-1]
+    # raw * gain + offset is the 5-minute accumulation in mm -> * 12 = mm/h.
+    mmh = (a.astype(np.float32) * grid.gain + grid.offset) * 12.0
+    mmh[a == grid.undetect] = 0.0
+    return np.where(a == grid.nodata, np.nan, mmh)
 
 
 def _radar_sample(grid: np.ndarray, lat2d, lon2d) -> np.ndarray:

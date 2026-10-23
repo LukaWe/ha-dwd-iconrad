@@ -65,10 +65,11 @@ optional and can be enabled independently.
    [Choosing a RUC mode](#choosing-a-ruc-mode). Either way this adds hourly
    point sensors and an hourly **RUC map**.
 4. **RADOLAN RV radar nowcast** — a 1 km precipitation nowcast, refreshed every
-   5 minutes and reaching +2 h in 5-minute steps. It ships as a plain RADOLAN
-   binary and is decoded in-process (pure Python plus the `numpy`/`Pillow` that
-   Home Assistant already bundles), so no sidecar is required. Adds a live
-   **radar map** and three nowcast sensors.
+   5 minutes and reaching +2 h in 5-minute steps. It ships as ODIM_H5 (HDF5)
+   and is decoded in-process by a small bundled pure-Python HDF5 reader (plus the
+   `numpy`/`Pillow` that Home Assistant already bundles), so neither a sidecar
+   nor an extra package is required. Adds a live **radar map** and three
+   nowcast sensors.
 5. **KONRAD3D convective-cell nowcast** — DWD's object-based thunderstorm-cell
    detection and tracking, refreshed every 5 minutes. Each detected cell carries
    a severity, hail, gust and mesocyclone flags, its motion and a forecast track
@@ -575,10 +576,11 @@ sind optional und einzeln aktivierbar.
    Fällen kommen stündliche Punktsensoren und eine stündliche **RUC-Karte**
    dazu.
 4. **RADOLAN-RV-Regenradar** — ein 1-km-Niederschlagsnowcast, alle 5 Minuten
-   aktualisiert und bis +2 h in 5-Minuten-Schritten. RV kommt als einfaches
-   RADOLAN-Binärformat und wird direkt im Prozess dekodiert (reines Python plus
-   das in Home Assistant ohnehin enthaltene `numpy`/`Pillow`), ganz ohne Sidecar.
-   Ergänzt eine Live-**Radarkarte** und drei Nowcast-Sensoren.
+   aktualisiert und bis +2 h in 5-Minuten-Schritten. RV kommt als ODIM_H5 (HDF5)
+   und wird direkt im Prozess von einem kleinen mitgelieferten HDF5-Leser in
+   reinem Python dekodiert (plus das in Home Assistant ohnehin enthaltene
+   `numpy`/`Pillow`), ganz ohne Sidecar und ohne Zusatzpaket. Ergänzt eine
+   Live-**Radarkarte** und drei Nowcast-Sensoren.
 5. **KONRAD3D-Gewitterzellen-Nowcast** — die objektbasierte Erkennung und
    Verfolgung konvektiver Zellen des DWD, alle 5 Minuten aktualisiert. Jede
    erkannte Zelle trägt einen Schweregrad, Hagel-, Böen- und

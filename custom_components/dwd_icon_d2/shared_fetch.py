@@ -3,13 +3,13 @@
 RADOLAN RV and KONRAD3D are single, nationwide files that several coordinators
 need every 5-minute cycle: the point sensors, the map, the combined map — and
 each of those again for every configured location. Fetched independently, the
-same ~1.3–1.4 MB file is downloaded many times over, multiplying the load on
-DWD's open-data server for no benefit.
+same multi-megabyte file (RV ~8–13 MB, KONRAD3D ~1.4 MB) is downloaded many
+times over, multiplying the load on DWD's open-data server for no benefit.
 
 This hands one shared copy to every consumer **without ever serving a version
 older than a direct fetch would return** — the explicit requirement here:
 
-- **Radar** uses a conditional GET on the fixed ``DE1200_RV_LATEST`` URL. The
+- **Radar** uses a conditional GET on the fixed ``composite_rv_LATEST`` URL. The
   server answers ``304 Not Modified`` (0 bytes) when the cached copy is still
   current, or ``200`` with the new version otherwise. Freshness is therefore
   re-validated against the server on *every* call; the big body only crosses the

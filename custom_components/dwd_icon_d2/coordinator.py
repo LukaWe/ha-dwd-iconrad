@@ -455,7 +455,7 @@ class MapCoordinator(DataUpdateCoordinator[MapResult]):
 
 
 def _radar_point_from_raw(raw: bytes, lat: float, lon: float) -> dwd_radar.RadarData:
-    """Blocking: bunzip the RV archive and summarise it at (lat, lon)."""
+    """Blocking: unpack the RV archive and summarise it at (lat, lon)."""
     return dwd_radar.build_point_data(dwd_radar.parse_tar(raw), lat, lon)
 
 
@@ -506,7 +506,7 @@ class RadarMapResult:
 
 
 def _decode_and_render_radar(
-    raw_bz2: bytes,
+    raw: bytes,
     lead_target: int,
     center_lat: float,
     center_lon: float,
@@ -519,11 +519,10 @@ def _decode_and_render_radar(
     """Blocking: decode the requested RV step and render it (runs in executor)."""
     from . import map_render  # lazy: keeps numpy/Pillow off the load path
 
-    tar = dwd_radar.parse_tar(raw_bz2)
+    tar = dwd_radar.parse_tar(raw)
     leads = sorted(tar.members)
     lead = min(leads, key=lambda step: abs(step - lead_target))
-    member = tar.members[lead]
-    grid = map_render.decode_radar_grid(member.payload, member.header_len)
+    grid = map_render.decode_radar_grid(dwd_radar.read_grid(tar.members[lead]))
     valid = dwd_radar.valid_time(tar.run, lead)
     label = (
         f"Regenradar (RV) · {dt_util.as_local(valid):%d.%m. %H:%M} Uhr · "
@@ -564,7 +563,7 @@ class RadarMapCoordinator(DataUpdateCoordinator[RadarMapResult]):
         self._place = place
         self._tile_dir = hass.config.path(MAP_TILE_SUBDIR)
         # The archive comes from the shared fetch cache: a conditional GET
-        # re-validates freshness on every call, and the ~1.3 MB body only
+        # re-validates freshness on every call, and the ~8–13 MB body only
         # downloads when the RV product actually changed — so moving the lead
         # slider re-renders without a re-download, and several coordinators (and
         # locations) share the one copy.
@@ -788,7 +787,7 @@ class CombinedMapResult:
 
 
 def _decode_and_render_combined(
-    raw_bz2: bytes,
+    raw: bytes,
     raw_xml: bytes,
     center_lat: float,
     center_lon: float,
@@ -802,10 +801,9 @@ def _decode_and_render_combined(
     from . import map_render  # lazy: keeps numpy/Pillow off the load path
 
     # Radar background: use the earliest (nowcast "now") step.
-    tar = dwd_radar.parse_tar(raw_bz2)
+    tar = dwd_radar.parse_tar(raw)
     lead = min(tar.members)
-    member = tar.members[lead]
-    grid = map_render.decode_radar_grid(member.payload, member.header_len)
+    grid = map_render.decode_radar_grid(dwd_radar.read_grid(tar.members[lead]))
     valid = dwd_radar.valid_time(tar.run, lead)
 
     # KONRAD3D cells on top.

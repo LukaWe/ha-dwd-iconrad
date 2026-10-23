@@ -159,10 +159,11 @@ RUC_PARAMS: dict[str, str] = {
 
 # --- DWD RADOLAN RV radar nowcast ------------------------------------------
 # 5-minute precipitation nowcast on the 1 km DE1200 grid, out to +120 min in
-# 5-minute steps. A single archive holds all 25 lead times; decoded in-process
-# (pure Python + numpy), so this works without the RUC sidecar.
+# 5-minute steps. A single archive holds all 25 lead times as ODIM_H5 files;
+# decoded in-process (pure Python + numpy), so this works without the RUC
+# sidecar.
 RADAR_LATEST_URL = (
-    "https://opendata.dwd.de/weather/radar/composite/rv/DE1200_RV_LATEST.tar.bz2"
+    "https://opendata.dwd.de/weather/radar/composite/rv/composite_rv_LATEST.tar"
 )
 RADAR_MAX_MIN = 120  # RV forecasts reach +120 min
 RADAR_STEP_MIN = 5   # published every 5 minutes

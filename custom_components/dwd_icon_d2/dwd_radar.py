@@ -1,12 +1,12 @@
-"""Pure-Python fetch + decode of the DWD RADOLAN RV radar nowcast.
+"""Pure-Python fetch + decode of the DWD RV radar nowcast.
 
 The RV product is a 5-minute precipitation nowcast on the 1 km DE1200 grid,
 published every 5 minutes and reaching +120 min in 5-minute steps. It ships as
-a single ``DE1200_RV_LATEST.tar.bz2`` holding 25 RADOLAN binary members (lead
-000..120). No native libraries are needed: each member is an ASCII header
-terminated by ETX (0x03) followed by row-major little-endian ``uint16`` samples
-(``value & 0x0FFF`` = precip in 0.01 mm per 5 min; ``value & 0x2000`` marks
-cells outside the radar composite).
+a single uncompressed ``composite_rv_LATEST.tar`` holding 25 ODIM_H5 members
+(lead 000..120). No native libraries are needed: the bundled ``hdf5.py`` reads
+each member's deflated ``uint32`` grid (stored north row first;
+``raw * gain + offset`` = precip in mm per 5 min, ``undetect`` = dry,
+``nodata`` = outside the radar composite).
 
 The full-grid decode and rendering live in ``map_render.py`` (numpy/Pillow);
 this module only handles I/O, the archive layout and single-point extraction,
@@ -15,16 +15,15 @@ so it stays importable without the heavy image stack (mirrors ``dwd_icon.py``).
 from __future__ import annotations
 
 import asyncio
-import bz2
 import io
 import math
-import re
 import tarfile
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 import aiohttp
 
+from . import hdf5
 from .const import RADAR_LATEST_URL
 
 
@@ -42,7 +41,6 @@ _LAM0 = 10.0                  # central meridian, deg E
 _J0, _I0 = 470, 600           # DE1200 offset of the 9E/51N reference pixel
 _RES = 1.0                    # grid spacing, km
 NROWS, NCOLS = 1200, 1100     # DE1200 dimensions (rows south->north, cols west->east)
-NODATA_FLAG = 0x2000          # high-nibble bit marking "no radar coverage"
 
 
 def _radolan_xy(lon: float, lat: float) -> tuple[float, float]:
@@ -91,21 +89,17 @@ def _haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 # --------------------------------------------------------------------------- #
-# RADOLAN header + archive parsing
+# ODIM_H5 members + archive parsing
 # --------------------------------------------------------------------------- #
-# RV<DD><HH><MM><id:5><MM><YY> ... VV<lead> ... <station,station,...>
-_HDR_RE = re.compile(r"^\w\w(\d\d)(\d\d)(\d\d)\d{5}(\d\d)(\d\d)")
-_VV_RE = re.compile(r"VV\s*(\d+)")
-_STATIONS_RE = re.compile(r"<([^>]*)>")
+_DATA = "dataset1/data1"  # the single quantity (ACRR, 5-minute sum) per member
 
 
 @dataclass
 class RadarMember:
-    """One RADOLAN forecast step: its lead time and the raw payload."""
+    """One forecast step: its lead time and the ODIM_H5 file holding it."""
 
     lead_min: int
-    payload: bytes
-    header_len: int  # bytes up to and including the ETX terminator
+    h5: hdf5.H5File  # metadata parsed; the grid is inflated by read_grid()
 
 
 @dataclass
@@ -117,64 +111,92 @@ class RadarTar:
     stations: int
 
 
-def _parse_header(hdr: str) -> tuple[datetime, int, int]:
-    m = _HDR_RE.match(hdr)
-    if not m:
-        raise DwdRadarError("unrecognised RADOLAN header")
-    dd, hh, mm, mo, yr = (int(g) for g in m.groups())
-    run = datetime(2000 + yr, mo, dd, hh, mm, tzinfo=timezone.utc)
-    vv = _VV_RE.search(hdr)
-    lead = int(vv.group(1)) if vv else 0
-    st = _STATIONS_RE.search(hdr)
-    stations = len([s for s in st.group(1).split(",") if s]) if st else 0
+@dataclass
+class RadarGrid:
+    """One step's raw samples plus the ODIM scaling to mm per 5 min."""
+
+    samples: hdf5.Dataset  # (NROWS, NCOLS), row 0 = NORTH edge (ODIM order)
+    gain: float
+    offset: float
+    nodata: float
+    undetect: float
+
+
+def _odim_time(date: str, time: str) -> datetime:
+    return datetime.strptime(date + time, "%Y%m%d%H%M%S").replace(tzinfo=timezone.utc)
+
+
+def _parse_meta(h5: hdf5.H5File) -> tuple[datetime, int, int]:
+    """(run, lead minutes, contributing radar count) of one member."""
+    what = h5.attrs("what")
+    run = _odim_time(what["date"], what["time"])
+    step = h5.attrs("dataset1/what")
+    valid = _odim_time(step["enddate"], step["endtime"])
+    lead = round((valid - run).total_seconds() / 60)
+    nodes = h5.attrs("how").get("nodes", "")  # "'deasb','deboo',..."
+    stations = len([n for n in nodes.split(",") if n.strip(" '")])
     return run, lead, stations
 
 
-def parse_tar(raw_bz2: bytes) -> RadarTar:
-    """Blocking: bunzip the RV archive and index every forecast step.
+def parse_tar(raw: bytes) -> RadarTar:
+    """Blocking: open the RV archive and index every forecast step.
 
-    Runs in an executor — bz2 expands ~500 KB to ~66 MB (25 x 2.64 MB); the
-    caller extracts what it needs and lets the archive go out of scope.
+    Runs in an executor. Only each member's HDF5 metadata is read here; the
+    ~5 MB grid per step is inflated on demand by :func:`read_grid`, so a caller
+    needing one step never expands all 25.
     """
-    try:
-        tar_bytes = bz2.decompress(raw_bz2)
-    except (OSError, ValueError) as err:
-        raise DwdRadarError(f"bz2 decompress failed: {err}") from err
-
     members: dict[int, RadarMember] = {}
     run: datetime | None = None
     stations = 0
     try:
-        with tarfile.open(fileobj=io.BytesIO(tar_bytes)) as tar:
+        with tarfile.open(fileobj=io.BytesIO(raw)) as tar:
             for info in tar.getmembers():
                 if not info.isfile():
                     continue
                 handle = tar.extractfile(info)
                 if handle is None:
                     continue
-                payload = handle.read()
-                etx = payload.find(b"\x03")
-                if etx < 0:
-                    continue
-                hdr = payload[:etx].decode("latin1", "replace")
-                run, lead, st = _parse_header(hdr)
+                h5 = hdf5.H5File(handle.read())
+                run, lead, st = _parse_meta(h5)
                 stations = max(stations, st)
-                members[lead] = RadarMember(lead, payload, etx + 1)
+                members[lead] = RadarMember(lead, h5)
     except tarfile.TarError as err:
         raise DwdRadarError(f"corrupt RV archive: {err}") from err
+    except (hdf5.Hdf5Error, KeyError, ValueError) as err:
+        raise DwdRadarError(f"unreadable RV member: {err}") from err
 
     if run is None or not members:
-        raise DwdRadarError("no RADOLAN members in RV archive")
+        raise DwdRadarError("no ODIM members in RV archive")
     return RadarTar(run=run, members=members, stations=stations)
 
 
-def _cell_value(member: RadarMember, row: int, col: int) -> float | None:
+def read_grid(member: RadarMember) -> RadarGrid:
+    """Blocking: inflate one step's sample grid."""
+    try:
+        what = member.h5.attrs(f"{_DATA}/what")
+        samples = member.h5.dataset(f"{_DATA}/data")
+        grid = RadarGrid(
+            samples,
+            float(what["gain"]),
+            float(what["offset"]),
+            float(what["nodata"]),
+            float(what["undetect"]),
+        )
+    except (hdf5.Hdf5Error, KeyError) as err:
+        raise DwdRadarError(f"unreadable RV grid: {err}") from err
+    if samples.shape != (NROWS, NCOLS):
+        raise DwdRadarError(f"unexpected RV grid shape {samples.shape}")
+    return grid
+
+
+def _cell_value(grid: RadarGrid, row: int, col: int) -> float | None:
     """Precip (mm per 5 min) at one cell, or None where there is no coverage."""
-    off = member.header_len + (row * NCOLS + col) * 2
-    raw = member.payload[off] | (member.payload[off + 1] << 8)
-    if raw & NODATA_FLAG:
+    raw = grid.samples.item(NROWS - 1 - row, col)  # ODIM stores north first
+    if raw == grid.nodata:
         return None
-    return (raw & 0x0FFF) * 0.01
+    if raw == grid.undetect:
+        return 0.0
+    return raw * grid.gain + grid.offset
 
 
 # --------------------------------------------------------------------------- #
@@ -199,7 +221,7 @@ def build_point_data(tar: RadarTar, lat: float, lon: float) -> RadarData:
     row, col = cell
     series: list[tuple[int, float | None]] = []
     for lead in sorted(tar.members):
-        mm5 = _cell_value(tar.members[lead], row, col)
+        mm5 = _cell_value(read_grid(tar.members[lead]), row, col)
         series.append((lead, None if mm5 is None else round(mm5 * 12.0, 2)))
     clat, clon = cell_center(row, col)
     return RadarData(
